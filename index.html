@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Smart Attendance System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      background:linear-gradient(135deg,#0f172a,#1e3a8a,#06c67f);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+    }
+
+    .container{
+      width:100%;
+      max-width:1200px;
+      background:white;
+      border-radius:30px;
+      overflow:hidden;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      box-shadow:0 10px 40px rgba(0,0,0,0.3);
+    }
+
+    .left{
+      background:linear-gradient(135deg,#2563eb,#38bdf8);
+      color:white;
+      padding:60px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+    }
+
+    .left h1{
+      font-size:48px;
+      margin-bottom:20px;
+      line-height:1.2;
+    }
+
+    .left p{
+      font-size:18px;
+      line-height:1.8;
+      opacity:0.95;
+    }
+
+    .right{
+      padding:50px;
+    }
+
+    .tabs{
+      display:flex;
+      margin-bottom:30px;
+      gap:15px;
+    }
+
+    .tabs button{
+      flex:1;
+      padding:15px;
+      border:none;
+      border-radius:12px;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.3s;
+      background:#e2e8f0;
+    }
+
+    .tabs .active{
+      background:#2563eb;
+      color:white;
+    }
+
+    .form-box{
+      display:flex;
+      flex-direction:column;
+    }
+
+    .hidden{
+      display:none;
+    }
+
+    .form-box input{
+      padding:15px;
+      margin-bottom:18px;
+      border-radius:12px;
+      border:1px solid #cbd5e1;
+      outline:none;
+      font-size:15px;
+    }
+
+    .form-box button{
+      padding:15px;
+      border:none;
+      border-radius:12px;
+      background:#2563eb;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .form-box button:hover{
+      background:#1d4ed8;
+    }
+
+    .camera-box{
+      margin-bottom:20px;
+      text-align:center;
+    }
+
+    video{
+      width:100%;
+      max-height:250px;
+      border-radius:15px;
+      background:black;
+      margin-bottom:10px;
+    }
+
+    canvas{
+      display:none;
+    }
+
+    .capture-btn{
+      background:#0f172a !important;
+      margin-bottom:15px;
+    }
+
+    .attendance-title{
+      font-size:28px;
+      font-weight:700;
+      margin-bottom:25px;
+      color:#0f172a;
+    }
+
+    @media(max-width:900px){
+
+      .container{
+        grid-template-columns:1fr;
+      }
+
+      .left{
+        display:none;
+      }
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="left">
+
+    <h1>Smart Attendance System</h1>
+
+    <p>
+      AI Powered Face Recognition Attendance System using Spring Boot,
+      MySQL and OpenCV Technology.
+    </p>
+
+  </div>
+
+  <div class="right">
+
+    <div class="tabs">
+
+      <button class="active" id="loginTab" onclick="showLogin()">
+        Attendance Login
+      </button>
+
+      <button id="registerTab" onclick="showRegister()">
+        Student Registration
+      </button>
+
+    </div>
+
+    <!-- LOGIN FORM -->
+
+    <div class="form-box" id="loginForm">
+
+      <div class="attendance-title">
+        Mark Attendance
+      </div>
+
+      <input type="text" id="loginRoll" placeholder="Enter Roll Number">
+
+      <input type="text" id="loginClass" placeholder="Enter Class">
+
+      <div class="camera-box">
+
+        <video id="loginVideo" autoplay></video>
+
+        <button class="capture-btn" onclick="startLoginCamera()">
+          Start Camera
+        </button>
+
+      </div>
+
+      <button onclick="markAttendance()">
+        Mark Attendance
+      </button>
+
+    </div>
+
+    <!-- REGISTER FORM -->
+
+    <div class="form-box hidden" id="registerForm">
+
+      <div class="attendance-title">
+        Student Registration
+      </div>
+
+      <input type="text" id="studentName" placeholder="Student Name">
+
+      <input type="text" id="studentRoll" placeholder="Roll Number">
+
+      <input type="text" id="studentClass" placeholder="Class">
+
+      <div class="camera-box">
+
+        <video id="registerVideo" autoplay></video>
+
+        <canvas id="canvas"></canvas>
+
+        <button class="capture-btn" onclick="startRegisterCamera()">
+          Open Camera
+        </button>
+
+      </div>
+
+      <button onclick="capturePhoto()">
+        Capture Face Photo
+      </button>
+
+      <br>
+
+      <button onclick="registerStudent()">
+        Register Student
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+let capturedImage='';
+
+function showLogin(){
+
+  document.getElementById('loginForm').classList.remove('hidden');
+
+  document.getElementById('registerForm').classList.add('hidden');
+
+  document.getElementById('loginTab').classList.add('active');
+
+  document.getElementById('registerTab').classList.remove('active');
+}
+
+function showRegister(){
+
+  document.getElementById('registerForm').classList.remove('hidden');
+
+  document.getElementById('loginForm').classList.add('hidden');
+
+  document.getElementById('registerTab').classList.add('active');
+
+  document.getElementById('loginTab').classList.remove('active');
+}
+
+async function startRegisterCamera(){
+
+  const video=document.getElementById('registerVideo');
+
+  const stream=await navigator.mediaDevices.getUserMedia({
+    video:true
+  });
+
+  video.srcObject=stream;
+}
+
+async function startLoginCamera(){
+
+  const video=document.getElementById('loginVideo');
+
+  const stream=await navigator.mediaDevices.getUserMedia({
+    video:true
+  });
+
+  video.srcObject=stream;
+}
+
+function capturePhoto(){
+
+  const video=document.getElementById('registerVideo');
+
+  const canvas=document.getElementById('canvas');
+
+  const ctx=canvas.getContext('2d');
+
+  canvas.width=video.videoWidth;
+
+  canvas.height=video.videoHeight;
+
+  ctx.drawImage(video,0,0);
+
+  capturedImage=canvas.toDataURL('image/png');
+
+  alert('Face Photo Captured Successfully');
+}
+
+function registerStudent(){
+
+  const name=document.getElementById('studentName').value;
+
+  const roll=document.getElementById('studentRoll').value;
+
+  const studentClass=document.getElementById('studentClass').value;
+
+  if(name==='' || roll==='' || studentClass===''){
+
+    alert('Please fill all fields');
+
+    return;
+  }
+
+  if(capturedImage===''){
+
+    alert('Please capture face photo');
+
+    return;
+  }
+
+  fetch('http://localhost:8080/api/students/register',{
+
+      method:'POST',
+
+      headers:{
+        'Content-Type':'application/json'
+      },
+
+      body:JSON.stringify({
+
+        name:name,
+        rollNumber:roll,
+        studentClass:studentClass,
+        faceImage:capturedImage
+      })
+  })
+
+  .then(res=>res.json())
+
+  .then(data=>{
+
+      alert('Student Registered Successfully');
+
+      document.getElementById('studentName').value='';
+      document.getElementById('studentRoll').value='';
+      document.getElementById('studentClass').value='';
+
+      capturedImage='';
+
+      showLogin();
+  })
+
+  .catch(error=>{
+
+      console.log(error);
+
+      alert('Registration Failed');
+  });
+}
+
+function markAttendance(){
+
+  const roll=document.getElementById('loginRoll').value;
+
+  const studentClass=document.getElementById('loginClass').value;
+
+  if(roll==='' || studentClass===''){
+
+    alert('Please fill all fields');
+
+    return;
+  }
+
+  fetch(`http://localhost:8080/api/attendance/mark?rollNumber=${roll}`,{
+
+      method:'POST'
+  })
+
+  .then(res=>res.text())
+
+  .then(data=>{
+
+      alert(data);
+
+      window.location.href='dashboard.html';
+  })
+
+  .catch(error=>{
+
+      console.log(error);
+
+      alert('Attendance Failed');
+  });
+}
+
+</script>
+
+</body>
+</html>
